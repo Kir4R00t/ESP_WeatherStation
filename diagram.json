@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "author": "ESP Weather Station",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "board-ssd1306", "id": "oled", "top": -150, "left": 220, "attrs": {} },
+    { "type": "board-bmp180", "id": "pressure", "top": 75, "left": 270, "attrs": {} },
+    { "type": "wokwi-ds18b20", "id": "front", "top": -145, "left": -245, "attrs": { "temperature": "17.5" } },
+    { "type": "wokwi-ds18b20", "id": "back", "top": -145, "left": -140, "attrs": { "temperature": "13" } },
+    { "type": "wokwi-dht22", "id": "humidity", "top": 20, "left": -340, "attrs": { "humidity": "62" } },
+    { "type": "wokwi-resistor", "id": "pullFront", "top": -10, "left": -250, "attrs": { "value": "4700" } },
+    { "type": "wokwi-resistor", "id": "pullBack", "top": 20, "left": -150, "attrs": { "value": "4700" } },
+    { "type": "wokwi-resistor", "id": "pullDht", "top": 185, "left": -280, "attrs": { "value": "4700" } }
+  ],
+  "connections": [
+    ["front:VCC","esp:3V3","red",[]],
+    ["front:GND","esp:GND.1","black",[]],
+    ["front:DQ","esp:25","green",[]],
+    ["pullFront:1","front:DQ","green",[]],
+    ["pullFront:2","esp:3V3","red",[]],
+    ["back:VCC","esp:3V3","red",[]],
+    ["back:GND","esp:GND.1","black",[]],
+    ["back:DQ","esp:26","blue",[]],
+    ["pullBack:1","back:DQ","blue",[]],
+    ["pullBack:2","esp:3V3","red",[]],
+    ["humidity:VCC","esp:3V3","red",[]],
+    ["humidity:GND","esp:GND.1","black",[]],
+    ["humidity:SDA","esp:27","violet",[]],
+    ["pullDht:1","humidity:SDA","violet",[]],
+    ["pullDht:2","esp:3V3","red",[]],
+    ["oled:VCC","esp:3V3","red",[]],
+    ["oled:GND","esp:GND.2","black",[]],
+    ["oled:SDA","esp:21","green",[]],
+    ["oled:SCL","esp:22","orange",[]],
+    ["pressure:3.3V","esp:3V3","red",[]],
+    ["pressure:GND","esp:GND.2","black",[]],
+    ["pressure:SDA","esp:21","green",[]],
+    ["pressure:SCL","esp:22","orange",[]],
+    ["esp:TX","$serialMonitor:RX","",[]],
+    ["esp:RX","$serialMonitor:TX","",[]]
+  ]
+}

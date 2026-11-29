@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#155a50">
+<title>Gdynia · Stacja pogodowa</title>
+<style>
+:root {
+  color-scheme:light;
+  --bg:#f4f4ed;
+  --card:#fffef9;
+  --ink:#172e29;
+  --muted:#516760;
+  --line:#d5ddd6;
+  --front:#007a69;
+  --back:#ad4c2b;
+  --hero:#134f46;
+  --heroink:#effff6;
+}
+:root.dark {
+  color-scheme:dark;
+  --bg:#101b19;
+  --card:#192824;
+  --ink:#e8f4ea;
+  --muted:#b1c7bc;
+  --line:#354a42;
+  --front:#75dcc2;
+  --back:#ffac80;
+  --hero:#1a493e;
+  --heroink:#effff6;
+}
+* {
+  box-sizing:border-box;
+}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.45 'Inter',system-ui,sans-serif;
+}
+header,main {
+  width:min(100% - 32px,1040px);
+  margin:auto;
+}
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:22px 0;
+  border-bottom:1px solid var(--line);
+}
+header strong {
+  letter-spacing:.04em;
+}
+button {
+  font:inherit;
+  color:var(--ink);
+  border:1px solid var(--line);
+  background:var(--card);
+  border-radius:6px;
+  padding:7px 14px;
+  cursor:pointer;
+}
+main {
+  padding:28px 0 40px;
+}
+h1,h2,p,dl,dd {
+  margin:0;
+}
+h1 {
+  font-size:clamp(1.7rem,4vw,2.6rem);
+  line-height:1.13;
+  letter-spacing:-.04em;
+}
+h2 {
+  font-size:1.15rem;
+  letter-spacing:-.02em;
+}
+.hero {
+  background:var(--hero);
+  color:var(--heroink);
+  padding:clamp(20px,4vw,38px);
+  border-radius:12px;
+}
+.top,.row,.heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  flex-wrap:wrap;
+}
+#status {
+  font-size:.86rem;
+}
+.temps {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  margin:24px 0;
+  border-block:1px solid #ffffff40;
+  padding:20px 0;
+}
+.temps>div+div {
+  border-left:1px solid #ffffff40;
+  padding-left:22px;
+}
+.temps dd {
+  font:500 clamp(2.4rem,7vw,4.3rem)/1.08 'Barlow',system-ui,sans-serif;
+  letter-spacing:-.06em;
+  font-variant-numeric:tabular-nums;
+}
+.temps small {
+  font-size:.4em;
+  vertical-align:super;
+  margin-left:4px;
+}
+.ambient {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 28px;
+}
+.ambient b {
+  font-variant-numeric:tabular-nums;
+}
+article {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:clamp(16px,3vw,26px);
+  margin-top:16px;
+}
+.heading {
+  margin-bottom:16px;
+}
+.muted,.legend,dt small {
+  color:var(--muted);
+  font-size:.88rem;
+}
+.legend {
+  display:flex;
+  gap:14px;
+}
+.legend span:before {
+  content:'';
+  display:inline-block;
+  width:15px;
+  height:3px;
+  margin:0 5px 3px 0;
+  background:var(--front);
+}
+.legend span+span:before {
+  background:var(--back);
+}
+canvas {
+  display:block;
+  width:100%;
+  height:185px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.week {
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  margin-top:18px;
+}
+.day {
+  padding:4px 10px;
+  border-left:1px solid var(--line);
+}
+.day:first-child {
+  border:0;
+  padding-left:0;
+}
+.day strong,.day small {
+  display:block;
+}
+.day small {
+  color:var(--muted);
+  margin-bottom:6px;
+}
+.row {
+  border-top:1px solid var(--line);
+  padding:10px 0;
+}
+.row dd,.minutes {
+  font-variant-numeric:tabular-nums;
+  font-weight:650;
+}
+.bus {
+  display:grid;
+  grid-template-columns:3ch 1fr auto;
+  gap:16px;
+}
+#chartNote {
+  font-size:.85rem;
+  color:var(--muted);
+  min-height:1.2em;
+}
+@media(max-width:760px) {
+  .week {
+    grid-template-columns:1fr;
+  }
+  .day,.day:first-child {
+    border:0;
+    border-top:1px solid var(--line);
+    display:grid;
+    grid-template-columns:5ch 1fr auto;
+    align-items:baseline;
+    padding:8px 0;
+    gap:10px;
+  }
+  .day small {
+    margin:0;
+  }
+  .grid {
+    grid-template-columns:1fr;
+    gap:0;
+  }
+}
+@media(max-width:420px) {
+  header,main {
+    width:calc(100% - 20px);
+  }
+  .temps>div+div {
+    padding-left:12px;
+  }
+}
+</style>
+</head>
+<body>
+<header><strong>GDYNIA / ESP32</strong><button id="theme" type="button" aria-pressed="false">Tryb ciemny</button></header>
+<main>
+<section class="hero">
+<div class="top"><h1>Stacja pogodowa</h1><span id="status" role="status">Łączenie…</span></div>
+<dl class="temps"><div><dt>Temperatura z przodu</dt><dd><span id="front">—</span><small>°C</small></dd></div>
+<div><dt>Temperatura z tyłu</dt><dd><span id="back">—</span><small>°C</small></dd></div></dl>
+<div class="ambient"><span>Wilgotność <b id="humidity">—</b> %</span><span>Ciśnienie <b id="pressure">—</b> hPa</span></div>
+</section>
+<article><div class="heading"><h2>Temperatura z ostatnich 24 h</h2><div class="legend"><span>Przód</span><span>Tył</span></div></div>
+<canvas id="chart" role="img" aria-label="Wykres temperatury z przodu i z tyłu w stopniach Celsjusza za ostatnie 24 godziny"></canvas><p id="chartNote">Pobieranie historii…</p></article>
+<article><div class="heading"><h2>Prognoza na 7 dni</h2><span class="muted">Dane przykładowe</span></div>
+<p id="conditions">Pobieranie pogody…</p><div id="week" class="week"></div></article>
+<div class="grid">
+<article><div class="heading"><h2>Fotowoltaika · FoxESS</h2><span class="muted">Dane przykładowe</span></div><dl id="solar"></dl></article>
+<article><div class="heading"><h2>Odjazdy · ZKM Gdynia</h2><span class="muted">Dane przykładowe</span></div><p id="stop"></p><div id="buses"></div></article>
+</div>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const number = new Intl.NumberFormat('pl-PL', {maximumFractionDigits: 1});
+const fmt = n => Number.isFinite(n) ? number.format(n) : '—';
+const element = (tag, value) => {
+  const el = document.createElement(tag);
+  el.textContent = value;
+  return el;
+};
+async function get(name) {
+  const res = await fetch('/api/' + name, {cache: 'no-store'});
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+}
+let samples = [], now = 0, loadedBucket = -1, loadingHistory = false;
+function draw() {
+  const canvas = byId('chart'), ctx = canvas.getContext('2d');
+  const width = canvas.clientWidth, height = canvas.clientHeight,
+        scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  ctx.scale(scale, scale);
+  const style = getComputedStyle(document.documentElement);
+  const color = key => style.getPropertyValue('--' + key);
+  const visible = samples.filter(p => p[0] >= now - 86400 && p[0] <= now);
+  const values = visible.flatMap(p => p.slice(1)).filter(Number.isFinite);
+  const lo = values.length ? Math.floor(Math.min(...values)) - 1 : 0;
+  const hi = values.length ? Math.ceil(Math.max(...values)) + 1 : 20;
+  const left = 43, right = width - 9, bottom = height - 24, top = 12;
+  const x = t => right - (now - t) / 86400 * (right - left);
+  const y = v => bottom - (v - lo) / (hi - lo) * (bottom - top);
+  ctx.font = '12px system-ui';
+  ctx.fillStyle = color('muted');
+  for (const v of [lo, (lo + hi) / 2, hi]) {
+    ctx.fillText(fmt(v) + '°', 0, y(v) + 4);
+    ctx.strokeStyle = color('line');
+    ctx.beginPath();
+    ctx.moveTo(left, y(v));
+    ctx.lineTo(right, y(v));
+    ctx.stroke();
+  }
+  ctx.fillText('−24 h', left, height - 3);
+  ctx.textAlign = 'center';
+  ctx.fillText('−12 h', (left + right) / 2, height - 3);
+  ctx.textAlign = 'right';
+  ctx.fillText('Teraz', right, height - 3);
+  for (const [index, name] of [[1, 'front'], [2, 'back']]) {
+    ctx.strokeStyle = ctx.fillStyle = color(name);
+    ctx.lineWidth = 2;
+    let previous = null;
+    for (const p of visible) {
+      if (!Number.isFinite(p[index])) {
+        previous = null;
+        continue;
+      }
+      if (previous && p[0] - previous[0] < 600) {
+        ctx.beginPath();
+        ctx.moveTo(x(previous[0]), y(previous[index]));
+        ctx.lineTo(x(p[0]), y(p[index]));
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(x(p[0]), y(p[index]), 2, 0, Math.PI * 2);
+      ctx.fill();
+      previous = p;
+    }
+  }
+  return values.length;
+}
+async function updateHistory(bucket) {
+  if (loadingHistory || bucket === loadedBucket) return;
+  loadingHistory = true;
+  try {
+    const data = await get('history');
+    samples = data.samples;
+    now = data.uptimeS;
+    loadedBucket = samples.length ? bucket : -1;
+    byId('chartNote').textContent =
+        draw() ? 'Pomiar co 5 min' : 'Brak pomiarów temperatury w historii.';
+  } catch {
+    byId('chartNote').textContent = 'Nie udało się odczytać historii.';
+  } finally {
+    loadingHistory = false;
+  }
+}
+function theme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  byId('theme').setAttribute('aria-pressed', String(dark));
+  draw();
+}
+let dark = matchMedia('(prefers-color-scheme: dark)').matches;
+try {
+  const stored = localStorage.getItem('dark');
+  if (stored !== null) dark = stored === 'true';
+} catch {
+}
+theme(dark);
+byId('theme').onclick = () => {
+  dark = !dark;
+  theme(dark);
+  try {
+    localStorage.setItem('dark', String(dark));
+  } catch {
+  }
+};
+window.addEventListener('resize', draw);
+function readings(s) {
+  for (const [id, value] of Object.entries(
+           {front: s.frontC, back: s.backC, humidity: s.humidityPct, pressure: s.pressureHpa})) {
+    byId(id).textContent = fmt(value);
+  }
+  now = s.uptimeS;
+  updateHistory(Math.floor(now / 300));
+}
+let socket, lastMessage = 0, polling = false;
+async function poll() {
+  if (Date.now() - lastMessage < 9000 || polling) return;
+  polling = true;
+  try {
+    const s = await get('sensors');
+    if (Date.now() - lastMessage >= 9000) {
+      readings(s);
+      byId('status').textContent = 'Odczyt przez HTTP';
+    }
+  } catch {
+    if (Date.now() - lastMessage >= 9000) byId('status').textContent = 'Brak połączenia';
+  } finally {
+    polling = false;
+  }
+}
+function connect() {
+  socket =
+      new WebSocket('ws://' + location.hostname + ':' + (Number(location.port || 80) + 1) + '/');
+  socket.onmessage = e => {
+    readings(JSON.parse(e.data));
+    lastMessage = Date.now();
+    byId('status').textContent = 'Na żywo';
+  };
+  socket.onclose = () => {
+    lastMessage = 0;
+    loadedBucket = -1;
+    byId('status').textContent = 'Ponowne łączenie…';
+    poll();
+    setTimeout(connect, 3000);
+  };
+}
+function weather(data) {
+  byId('conditions').textContent =
+      data.location + ' · ' + data.conditions + ', ' + fmt(data.temperatureC) + ' °C';
+  byId('week').replaceChildren(...data.forecast.map(f => {
+    const date = new Date();
+    date.setDate(date.getDate() + f.dayOffset);
+    const day = document.createElement('div');
+    day.className = 'day';
+    day.append(
+        element(
+            'strong', f.dayOffset ? date.toLocaleDateString('pl-PL', {weekday: 'short'}) : 'Dziś'),
+        element('small', f.conditions), element('span', fmt(f.lowC) + '° / ' + fmt(f.highC) + '°'));
+    return day;
+  }));
+}
+function solar(data) {
+  byId('solar').replaceChildren(...[['Moc chwilowa', data.powerKw.toLocaleString('pl-PL') + ' kW'],
+                                    ['Energia dzisiaj', fmt(data.energyTodayKwh) + ' kWh'],
+                                    ['Energia łącznie', fmt(data.energyTotalKwh) + ' kWh']]
+                                    .map(([k, v]) => {
+                                      const row = document.createElement('div');
+                                      row.className = 'row';
+                                      row.append(element('dt', k), element('dd', v));
+                                      return row;
+                                    }));
+}
+function buses(data) {
+  byId('stop').textContent = data.stop;
+  byId('buses').replaceChildren(...data.departures.map(b => {
+    const row = document.createElement('div');
+    row.className = 'bus row';
+    row.append(
+        element('strong', b.line), element('span', b.destination),
+        element('span', b.inMinutes + ' min'));
+    return row;
+  }));
+}
+async function feed(name, render, target) {
+  try {
+    render(await get(name));
+  } catch {
+    byId(target).textContent = 'Dane niedostępne';
+    setTimeout(() => feed(name, render, target), 10000);
+  }
+}
+feed('weather', weather, 'conditions');
+feed('solar', solar, 'solar');
+feed('departures', buses, 'stop');
+poll();
+connect();
+setInterval(poll, 5000);
+</script>
+</body>
+</html>
